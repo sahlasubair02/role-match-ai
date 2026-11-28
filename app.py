@@ -1,15 +1,15 @@
 from __future__ import annotations
 
 import io
+import math
 import re
 import zipfile
+from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree
 
 import streamlit as st
 from pypdf import PdfReader
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 
 
 APP_DIR = Path(__file__).parent
@@ -70,9 +70,32 @@ def important_terms(text: str, limit: int = 30) -> list[str]:
 
 def analyze(resume: str, job: str) -> dict:
     """Combine TF-IDF cosine similarity with transparent term coverage."""
-    vectorizer = TfidfVectorizer(ngram_range=(1, 2), stop_words="english", sublinear_tf=True)
-    vectors = vectorizer.fit_transform([resume, job])
-    similarity = float(cosine_similarity(vectors[0:1], vectors[1:2])[0][0])
+    token_pattern = re.compile(r"(?u)\b[\w][\w+#.-]*\b")
+    documents = []
+    for text in (resume, job):
+        words = [word for word in token_pattern.findall(text.lower())
+                 if len(word) > 1 and word not in STOP_WORDS]
+        features = words + [f"{left} {right}" for left, right in zip(words, words[1:])]
+        documents.append(Counter(features))
+
+    document_frequency = Counter(term for counts in documents for term in counts)
+    if not document_frequency:
+        raise ValueError("There is not enough text to compare.")
+
+    weighted_vectors = []
+    for counts in documents:
+        vector = {}
+        for term, frequency in counts.items():
+            inverse_document_frequency = math.log(
+                (1 + len(documents)) / (1 + document_frequency[term])
+            ) + 1
+            vector[term] = (1 + math.log(frequency)) * inverse_document_frequency
+        magnitude = math.sqrt(sum(weight * weight for weight in vector.values()))
+        weighted_vectors.append({term: weight / magnitude for term, weight in vector.items()})
+
+    resume_vector, job_vector = weighted_vectors
+    similarity = sum(weight * job_vector.get(term, 0.0)
+                     for term, weight in resume_vector.items())
     terms = important_terms(job)
     resume_lower = resume.lower()
     matched = [term for term in terms if re.search(rf"(?<!\w){re.escape(term)}(?!\w)", resume_lower)]
