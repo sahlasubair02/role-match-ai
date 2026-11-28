@@ -91,7 +91,9 @@ def analyze(resume: str, job: str) -> dict:
             ) + 1
             vector[term] = (1 + math.log(frequency)) * inverse_document_frequency
         magnitude = math.sqrt(sum(weight * weight for weight in vector.values()))
-        weighted_vectors.append({term: weight / magnitude for term, weight in vector.items()})
+        weighted_vectors.append(
+            {term: weight / magnitude for term, weight in vector.items()} if magnitude else {}
+        )
 
     resume_vector, job_vector = weighted_vectors
     similarity = sum(weight * job_vector.get(term, 0.0)
@@ -190,4 +192,4 @@ if result:
         """)
 
 st.markdown("---")
-st.caption("Built with Python, Streamlit, scikit-learn, pypdf, and python-docx · No external AI API")
+st.caption("Built with Python, Streamlit, pypdf, and the standard library · No external AI API")
