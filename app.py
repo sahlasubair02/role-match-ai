@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import io
 import re
+import zipfile
 from pathlib import Path
+from xml.etree import ElementTree
 
 import streamlit as st
-from docx import Document
 from pypdf import PdfReader
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -31,10 +32,17 @@ def read_resume(upload) -> str:
         reader = PdfReader(io.BytesIO(payload))
         return "\n".join(page.extract_text() or "" for page in reader.pages)
     if suffix == ".docx":
-        document = Document(io.BytesIO(payload))
-        paragraphs = [paragraph.text for paragraph in document.paragraphs]
-        table_text = [cell.text for table in document.tables for row in table.rows for cell in row.cells]
-        return "\n".join(paragraphs + table_text)
+        # DOCX is a ZIP archive of XML parts. Use the standard library so
+        # parsing does not depend on a native lxml DLL blocked on some Windows PCs.
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            document_xml = ElementTree.fromstring(archive.read("word/document.xml"))
+        word_text = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t"
+        return "\n".join(
+            "".join(node.text or "" for node in paragraph.iter(word_text))
+            for paragraph in document_xml.iter(
+                "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p"
+            )
+        )
     raise ValueError("Choose a PDF, DOCX, or TXT file.")
 
 

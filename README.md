@@ -6,7 +6,7 @@
 
 ## Features
 
-- Reads PDF, DOCX, and TXT CVs in memory; no CV file is written to disk.
+- Reads PDF, DOCX, and TXT CVs in memory; no CV file is written to disk. DOCX text is extracted with Python's standard library.
 - Compares text using scikit-learn TF-IDF features and cosine similarity.
 - Extracts frequent job description terms and reports exact overlap and gaps.
 - Shows the score recipe and limitations so a recruiter can inspect the method.
@@ -49,7 +49,7 @@ RoleMatchAI/
 
 ## Technology
 
-Python · Streamlit · scikit-learn · TF-IDF · cosine similarity · pypdf · python-docx
+Python · Streamlit · scikit-learn · TF-IDF · cosine similarity · pypdf · Python standard library XML/ZIP parsing
 
 ## Next steps
 
