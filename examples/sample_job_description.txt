@@ -1,0 +1,16 @@
+Junior Data Analyst
+
+We are looking for a curious analyst to turn business questions into clear, reliable insights. You will work with product and operations teams to understand requirements, explore datasets, and communicate findings to stakeholders.
+
+Responsibilities
+- Query, clean, and validate data using SQL and Python.
+- Build dashboards and recurring reports with Tableau or Power BI.
+- Apply exploratory data analysis and basic statistical methods to identify trends.
+- Translate analysis into clear visualizations and recommendations for non-technical audiences.
+- Collaborate with cross-functional teams and document analytical workflows.
+
+Qualifications
+- Familiarity with pandas, Excel, data visualization, and relational databases.
+- Understanding of A/B testing, data quality, and descriptive statistics.
+- Strong communication, problem solving, and attention to detail.
+- A degree or equivalent practical experience in a quantitative field.

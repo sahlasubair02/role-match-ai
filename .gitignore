@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+.DS_Store
+Thumbs.db
+*.pdf
+*.docx
+*.txt
+!requirements.txt
+!examples/sample_job_description.txt
